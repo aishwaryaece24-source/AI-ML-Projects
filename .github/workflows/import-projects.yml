@@ -1,0 +1,36 @@
+name: Import portfolio projects
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-projects.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Import both projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/ajayece24-code/Deep-Shield.git /tmp/deep-shield
+          git clone --depth 1 https://github.com/ajayece24-code/Multiple-Disease-Prediction-System-Using-Machine-learning.git /tmp/disease-prediction
+          mkdir -p Deep-Shield Multiple-Disease-Prediction-System
+          rsync -a --delete --exclude='.git' /tmp/deep-shield/ Deep-Shield/
+          rsync -a --delete --exclude='.git' /tmp/disease-prediction/ Multiple-Disease-Prediction-System/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Deep-Shield Multiple-Disease-Prediction-System
+          if ! git diff --cached --quiet; then
+            git commit -m "Import DeepShield and Disease Prediction projects"
+            git push
+          fi
