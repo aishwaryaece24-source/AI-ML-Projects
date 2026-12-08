@@ -1,51 +1,68 @@
 # DeepShield
 
-Multimodal Deepfake Detection using Visual AI, Audio AI and Fusion Engine.
+Multimodal deepfake detection using visual AI, audio AI, and a fusion engine.
 
 ## Features
 
-* Visual deepfake detection
-* Audio deepfake detection
-* Multimodal fusion engine
-* FastAPI backend
-* React frontend dashboard
-* Real-time confidence scoring
+- Visual video-frame analysis with EfficientNet
+- Audio analysis with Wav2Vec2
+- Visual/audio score fusion
+- FastAPI backend
+- React frontend dashboard
+- Health endpoint that reports whether both trained models are ready
 
-## Tech Stack
+## Tech stack
 
-Frontend:
+- Frontend: React, Axios, CSS
+- Backend: FastAPI, PyTorch, OpenCV, Transformers, librosa, FFmpeg
+- Models: EfficientNet-B0 and Wav2Vec2
 
-* ReactJS
-* Axios
-* CSS
+## Backend setup
 
-Backend:
+From the repository root:
 
-* FastAPI
-* PyTorch
-* OpenCV
-* Transformers
-* Wav2Vec2
+```bash
+cd backend
+python -m venv .venv
+```
 
-Models:
+Activate the environment, then install dependencies:
 
-* EfficientNet
-* Wav2Vec2
-* Fusion Model
+```bash
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-## Run Locally
+# macOS / Linux
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-Backend:
+The trained model files are not included in this repository. Place the files below in `Deep-Shield/models/`:
 
-uvicorn main:app --reload
+- `best_model.pth` — EfficientNet visual model weights
+- `best_audio_model.pth` — Wav2Vec2 audio classifier weights
 
-Frontend:
+Alternatively, set `DEEPSHIELD_MODEL_DIR`, `DEEPSHIELD_VISUAL_MODEL`, and `DEEPSHIELD_AUDIO_MODEL` to the appropriate paths. The API starts in a degraded state when weights are missing; `GET /health` reports readiness and `POST /analyze` returns HTTP 503 until both models are available.
 
+Start the API from the `backend` directory:
+
+```bash
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+## Frontend setup
+
+In another terminal:
+
+```bash
+cd frontend/web-app
+npm install
 npm start
+```
 
-## Future Scope
+The frontend defaults to `http://localhost:8000` for the API. To use another backend URL, set `REACT_APP_API_URL` before starting/building the frontend.
 
-* Live webcam detection
-* URL based analysis
-* Browser extension support
-* Social media integration
+## Important
+
+This repository contains application code, not the trained model weights or a validated deepfake-detection dataset. Do not present predictions as proof that a video is authentic; model performance must be evaluated on representative, independently labelled data before real-world use.
