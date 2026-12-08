@@ -1,0 +1,17 @@
+# AI/ML and Data Analytics Projects
+
+This repository contains my academic and portfolio projects.
+
+## Projects
+
+### 1. DeepShield
+Deepfake detection project.
+[Open project folder](./Deep-Shield)
+
+### 2. Multiple Disease Prediction System
+Machine-learning-based disease prediction project.
+[Open project folder](./Multiple-Disease-Prediction-System)
+
+### 3. Netflix Movies and TV Shows Dashboard
+Interactive Tableau dashboard analyzing Netflix content by genre, country, content type, and release year.
+[Open project folder](./Netflix-Tableau-Dashboard) · [View interactive Tableau dashboard](https://public.tableau.com/app/profile/aishwarya.hegde3859/viz/tabluea_17944981362980/NetflixDashboard?publish=yes)
