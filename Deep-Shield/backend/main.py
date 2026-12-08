@@ -11,11 +11,11 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-try:
+if __package__:
     from .visual_analyzer import VisualAnalyzer
     from .audio_analyzer import AudioAnalyzer
     from .fusion import fuse_results
-except ImportError:
+else:
     from visual_analyzer import VisualAnalyzer
     from audio_analyzer import AudioAnalyzer
     from fusion import fuse_results
