@@ -6,31 +6,39 @@ A wearable safety prototype designed to detect sudden falls and alert nearby peo
 ## Hardware
 - ESP32 development board
 - MPU6050 accelerometer and gyroscope
-- Buzzer for local alert
+- Active buzzer for local alert
 - LED status indicator
 - Wearable belt/enclosure
 - Jumper wires and suitable power supply
 
 ## Working Principle
-1. The MPU6050 measures acceleration and angular velocity.
-2. The ESP32 reads and processes the sensor values.
-3. A fall-detection rule checks for sudden movement and orientation changes.
-4. When a possible fall is detected, the buzzer and LED provide an alert.
+1. The MPU6050 measures acceleration.
+2. The ESP32 calculates acceleration magnitude.
+3. The prototype looks for a low-acceleration interval followed by a high-impact reading within a short time window.
+4. When this pattern is detected, the buzzer and LED alert nearby people.
 
-## Key Features
-- Wearable, compact prototype
-- Real-time motion sensing
-- Local buzzer and LED alert
-- Intended to support elderly-care safety
+## Project Files
+- `src/fall_detection.ino` — ESP32 Arduino sketch.
+- `circuit-diagram.md` — wiring table and connection diagram.
 
-## Current Repository Status
-This folder currently documents the project concept, components, and working principle. The original source code, circuit diagram, and measured test results have not yet been added. Add the actual implementation files before presenting this as a fully reproducible project.
+## Software Setup
+1. Install the Arduino IDE and the ESP32 board support package.
+2. Install the **Adafruit MPU6050** and **Adafruit Unified Sensor** libraries from the Arduino Library Manager.
+3. Connect the MPU6050 to ESP32 using the wiring in `circuit-diagram.md`.
+4. Open `src/fall_detection.ino`, select your ESP32 board and port, then upload.
+5. Open Serial Monitor at 115200 baud to view acceleration readings and detection messages.
+
+## Detection Logic
+The example uses configurable thresholds for a low-acceleration event followed by a high-impact event. These are starting values only; tune them through safe, controlled testing for the actual mounting position and sensor.
+
+## Limitations and Safety
+- This is an educational prototype, not a certified medical or emergency-response device.
+- The simple threshold method can produce false alarms or miss falls; it must not be relied on as the sole means of protection.
+- The sketch has not been verified on the user's physical hardware. Confirm wiring, component compatibility, and alert operation before demonstrations.
+- Never test the system by deliberately falling. Use safe, controlled motion tests.
 
 ## Future Improvements
-- Add a cancel button to reduce false alarms
-- Add SMS or caregiver notifications using a communication module
-- Log sensor readings and evaluate detection accuracy
-- Test with safe, controlled movements; never test falls by deliberately falling
-
-## Disclaimer
-This is an academic prototype and is not a certified medical or emergency-response device.
+- Add a cancel button to reduce nuisance alerts.
+- Add caregiver notifications using a suitable communication module.
+- Record sensor data and evaluate sensitivity, specificity, and false-alarm rate.
+- Improve detection with orientation, gyroscope features, and a validated dataset.
