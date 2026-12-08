@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Assistant | CardioScreen AI</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="app-bg">
+
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="dot"></span>
+            <span>CardioScreen AI</span>
+        </a>
+        <div class="nav-links">
+            <span class="user-pill">Signed in: <strong>{{ request.user.username }}</strong></span>
+            <a href="{% url 'home' %}">Screening</a>
+            <a href="{% url 'chatbot' %}" class="active">Health Assistant</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="chat-shell">
+    <div class="alert alert-disclaimer" role="note" style="margin-bottom: 16px;">
+        <strong>Health-Aid Disclaimer:</strong> Answers here are general heart-health and screening explanations, not a medical diagnosis. Seek emergency care for chest pain or shortness of breath.
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <span>🤖 Health Screening Assistant</span>
+            <a href="{% url 'home' %}" class="back-link">← Back to Screening</a>
+        </div>
+
+        <div class="chat-body" id="chat-body">
+            <div class="chat-message bot">
+                Hello! 👋 Ask me anything about heart screening or everyday health habits:
+                <ul style="margin: 8px 0 0; padding-left: 18px;">
+                    <li>Blood pressure &amp; cholesterol targets</li>
+                    <li>Plain-language explanations of ECG, oldpeak, thal, or ca</li>
+                    <li>Chest pain warning signs, diet, sleep, stress &amp; exercise</li>
+                </ul>
+                <div class="quick-replies">
+                    <button type="button" data-msg="What is normal blood pressure?">Blood Pressure</button>
+                    <button type="button" data-msg="What should cholesterol be?">Cholesterol</button>
+                    <button type="button" data-msg="Give me exercise tips for heart health">Exercise Tips</button>
+                    <button type="button" data-msg="Explain ECG, oldpeak, thal, and ca in plain language">ECG &amp; Lab Terms</button>
+                    <button type="button" data-msg="Tips for diet, sleep, and stress">Diet &amp; Sleep</button>
+                </div>
+            </div>
+
+            {% for item in chat_history %}
+            <div class="chat-message {{ item.sender }}">
+                {{ item.text }}
+                {% if item.time %}<span class="timestamp">{{ item.time }}</span>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="chat-input" id="chat-form">
+            {% csrf_token %}
+            <input type="text" name="message" id="chat-message-input" placeholder="Ask about BP, cholesterol, exercise, ECG, or diet..." required aria-label="Chat message">
+            <button type="submit">Send</button>
+        </form>
+
+        <div class="clear-chat">
+            <a href="{% url 'clear_chat' %}">🗑️ Clear Chat History</a>
+        </div>
+    </div>
+</main>
+
+<script>
+(function () {
+    var form = document.getElementById("chat-form");
+    var input = document.getElementById("chat-message-input");
+    var chatBody = document.getElementById("chat-body");
+
+    document.querySelectorAll(".quick-replies button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            input.value = btn.getAttribute("data-msg") || btn.textContent.trim();
+            form.submit();
+        });
+    });
+
+    if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+})();
+</script>
+
+</body>
+</html>
