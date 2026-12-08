@@ -12,6 +12,7 @@ import librosa
 from transformers import Wav2Vec2Model
 import os
 import subprocess
+import tempfile
 
 
 class AudioDeepfakeDetector(nn.Module):
@@ -42,9 +43,13 @@ class AudioAnalyzer:
         self.model.eval()
         print("[Audio] Model loaded")
 
-    def extract_audio_from_video(self, video_path, out_path="temp/extracted.wav"):
-        """Use ffmpeg (bundled via imageio-ffmpeg) to extract audio from the video."""
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    def extract_audio_from_video(self, video_path, out_path=None):
+        """Extract audio to a unique temporary WAV file (safe for concurrent requests)."""
+        temp_dir = os.path.dirname(video_path) or tempfile.gettempdir()
+        os.makedirs(temp_dir, exist_ok=True)
+        if out_path is None:
+            fd, out_path = tempfile.mkstemp(prefix="audio_", suffix=".wav", dir=temp_dir)
+            os.close(fd)
         try:
             import imageio_ffmpeg
             ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
@@ -56,6 +61,8 @@ class AudioAnalyzer:
             subprocess.run(cmd, capture_output=True, check=True)
             return out_path if os.path.exists(out_path) else None
         except Exception as e:
+            if out_path and os.path.exists(out_path):
+                os.remove(out_path)
             print(f"[Audio] Extraction failed: {e}")
             return None
 
@@ -85,33 +92,30 @@ class AudioAnalyzer:
         if audio_path is None:
             return {"verdict": "NO_AUDIO", "confidence": 0.0, "fake_score": 0.0}
 
-        # Load using soundfile (avoids torchcodec)
-        waveform, sr = self.load_audio(audio_path)
+        try:
+            waveform, sr = self.load_audio(audio_path)
 
-        # Trim/pad to exactly 4 seconds (64000 samples at 16kHz)
-        target_len = 64000
-        if waveform.shape[1] > target_len:
-            waveform = waveform[:, :target_len]
-        else:
-            pad = target_len - waveform.shape[1]
-            waveform = torch.nn.functional.pad(waveform, (0, pad))
+            target_len = 64000
+            if waveform.shape[1] > target_len:
+                waveform = waveform[:, :target_len]
+            else:
+                waveform = torch.nn.functional.pad(
+                    waveform, (0, target_len - waveform.shape[1])
+                )
 
-        tensor = waveform.squeeze(0).unsqueeze(0).to(self.device)
+            tensor = waveform.squeeze(0).unsqueeze(0).to(self.device)
+            with torch.no_grad():
+                output = self.model(tensor)
+                probs = torch.softmax(output, dim=1)
+                fake_prob = probs[0, 0].item()
 
-        with torch.no_grad():
-            output = self.model(tensor)
-            probs = torch.softmax(output, dim=1)
-            fake_prob = probs[0, 0].item()
-
-        verdict = "FAKE" if fake_prob > 0.5 else "REAL"
-        confidence = fake_prob if verdict == "FAKE" else 1 - fake_prob
-
-        # Cleanup
-        try: os.remove(audio_path)
-        except: pass
-
-        return {
-            "verdict": verdict,
-            "confidence": round(confidence * 100, 2),
-            "fake_score": round(fake_prob * 100, 2)
-        }
+            verdict = "FAKE" if fake_prob > 0.5 else "REAL"
+            confidence = fake_prob if verdict == "FAKE" else 1 - fake_prob
+            return {
+                "verdict": verdict,
+                "confidence": round(confidence * 100, 2),
+                "fake_score": round(fake_prob * 100, 2),
+            }
+        finally:
+            if os.path.exists(audio_path):
+                os.remove(audio_path)
