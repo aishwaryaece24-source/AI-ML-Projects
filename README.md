@@ -19,3 +19,7 @@ Interactive Tableau dashboard analyzing Netflix content by genre, country, conte
 ### 4. Wearable Fall Detection Belt for Elderly People
 An ESP32- and MPU6050-based wearable prototype that detects possible fall-like motion and triggers a buzzer and LED alert.
 [Open project folder](./Wearable-Fall-Detection-Belt)
+
+### 5. MedTrack — Smart Hospital Asset & Biomedical Management Platform
+A Flask-based hospital platform for equipment lifecycle management, inventory, preventive maintenance, calibration, dashboards, reporting, and patient transparency.
+[Open project folder](./MedTrack) · [Original source repository](https://github.com/ajayece24-code/MedTrack)
